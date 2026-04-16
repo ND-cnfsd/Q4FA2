@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h2>Order Form</h2>
+    <form onsubmit="return printReceipt();">
+        <label for="name">Full Name:</label>
+        <input type="text" id="name" required><br>
+
+        <label for="G&S">Grade & Section:</label>
+        <input type="text" id="G&S" required><br><br>
+
+        <label for="food">Food Item:</label>
+        <select id="food" required>
+            <option value="chicken">Chicken meal (PHP 75)</option>
+            <option value="pork">Pork meal (PHP 85)</option>
+            <option value="beef">Beef meal (PHP 105)</option>
+        </select><br>
+
+        <label for="quantity">Quantity (Max of 5):</label>
+        <input type="number" id="quantity" min="1" max="5" required><br><br>
+        
+        <label for="customer">Customer Type:</label><br>
+        <select id="customer" required>
+            <option value="student">Student</option>
+            <option value="facultystaff">Faculty/Staff</option>
+        </select><br><br>
+
+        <input type="submit" value="Place Order"><br><br>
+    </form>
+
+    <h2>ORDER SUMMARY</h2>
+    <p id="summary"></p>
+
+    <script>
+        //Function to calculate subtotal based on order and quantity
+        function calculateSubtotal(order, quantity) {
+            switch(order) {
+                case "chicken":
+                    return 75 * quantity;
+                case "pork":
+                    return 85 * quantity;
+                case "beef":
+                    return 105 * quantity;
+                default:
+                    return "Item not found";
+            }
+        }
+
+        //Function to calculate discount based on customer type
+        function calculateDiscount(total, custType) {
+            if(custType === "student") {
+                return total * 0.20;
+            }
+            return 0;
+        }
+
+        function printReceipt() {
+            //Collects form values
+            const name = document.getElementById("name").value;
+            const gradeSection = document.getElementById("G&S").value;
+            const menu = document.getElementById("food").value;
+            const quantity = parseInt(document.getElementById("quantity").value);
+            const customerType = document.getElementById("customer").value;
+
+            //Calculates subtotal
+            const subtotal = calculateSubtotal(menu, quantity);
+
+            //Handles invalid item
+            if(subtotal === "Item not found") {
+                alert("Invalid menu selection");
+                return false;
+            }
+
+            //Calculates discount
+            const discount = calculateDiscount(subtotal, customerType);
+
+            // Calculate final total
+            const total = subtotal - discount;
+
+            //Get menu item with price using switch statement
+            let itemDisplay = "";
+            switch(menu) {
+                case "chicken":
+                    itemDisplay = "Chicken meal (PHP 75)";
+                    break;
+                case "pork":
+                    itemDisplay = "Pork meal (PHP 85)";
+                    break;
+                case "beef":
+                    itemDisplay = "Beef meal (PHP 105)";
+                    break;
+            }
+
+            //Displays receipt information
+            document.getElementById("summary").innerHTML = "Name: " + name + "<br>" +
+                                                        "Grade & Section: " + gradeSection + "<br>" +
+                                                        "Customer Type: " + customerType + "<br>" +
+                                                        "Order: " + itemDisplay + "<br>" +
+                                                        "Quantity: " + quantity + "<br>" +
+                                                        "Subtotal: ₱" + subtotal.toFixed(2) + "<br>" +
+                                                        "Discount (20% for Students): ₱" + discount.toFixed(2) + "<br>" +
+                                                        "Total: ₱" + total.toFixed(2) + "<br><br>Thank you for your patronage!";
+            //return false to prevent page reload
+            return false;
+        }
+    </script>
+</body>
+</html>
